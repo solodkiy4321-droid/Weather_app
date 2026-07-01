@@ -1,0 +1,27 @@
+﻿
+
+<input type="checkbox" 
+       title="Navigation menu" 
+       class="navbar-toggler" 
+       id="nav-toggle" />
+
+<!-- Метка для клика по иконке (опционально) -->
+<label for="nav-toggle" class="navbar-toggler-label" style="display: none;">
+    <span class="line"></span>
+</label>
+
+<div class="nav-scrollable" onclick="document.getElementById('nav-toggle').click()">
+    <nav class="nav flex-column">
+    <div class="sidebar-nav">
+            <NavLink class="nav-link" href="/">
+                <span class="bi bi-house" aria-hidden="true"></span> Home
+            </NavLink>
+        </div>
+        <div class="sidebar-nav">
+            <NavLink class="nav-link" href="weather">
+                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Weather
+            </NavLink>
+        </div>
+        
+    </nav>
+</div>

@@ -1,0 +1,151 @@
+@page "/weather"
+@rendermode InteractiveServer
+@using BLAZOR.Models
+@using BLAZOR.Services.Interfaces
+@inject IWeatherService WeatherService
+@inject IJSRuntime JSRuntime
+
+<h3 class="weather-title">🌤️ Погода</h3>
+
+<div>
+    <label class="label-city">City:</label>
+    <input @bind="city" placeholder="Moscow" class="weather-input" />
+    <button @onclick="LoadWeather" class="btn-weather">Найти</button>
+    <button @onclick="GetWeatherByGeolocation" class="btn-weather">Узнать погоду рядом</button>
+</div>
+
+@if (isLoading)
+{
+    <p>⏳ Загрузка...</p>
+
+} else{
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+    <div style="border: 2px solid red; padding: 15px; margin-top: 20px; background: #fff0f0; white-space: pre-wrap; word-break: break-all;">
+        <h4>❌ Ошибка:</h4>
+        <p>@errorMessage</p>
+    </div>
+    }
+    @if (weather_data != null)
+    {
+    <div class="weather-card-shadow"">
+        <div class="city">📍Город: @weather_data.City</div>
+        <div class="detail">🌡️Температура: @weather_data.Temperature °C</div>
+        <div class="detail">💨 Ветер: @weather_data.Windspeed км/ч</div>
+        <div class="detail">💧 Влажность: @weather_data.Humidity%</div>
+        <div class="detail">📊 Давление: @weather_data.Pressure гПа</div>
+        <div class="detail">🌅 Восход: @weather_data.Sunrise?.ToLocalTime().ToString("HH:mm")</div>
+        <div class="detail">🌇 Закат: @weather_data.Sunset?.ToLocalTime().ToString("HH:mm")</div>
+    </div>
+    }
+}
+
+@code {
+    private string? city;
+    private WeatherData? weather_data;
+    private bool isLoading = false;
+    private string? errorMessage;
+    private string? _correlationId;
+    
+    [Inject]
+    IWeatherService? weather_service{ get; set; }
+    
+    [Inject]
+    ILogger<IWeatherService>? Logger { get; set; }
+    
+    public class Position
+    {
+        public double Latitude { get; set; }
+        public double Longitude { get; set; }
+        public double? Accuracy { get; set; }
+    }
+    
+    private async Task GetWeatherByGeolocation()
+    {
+        _correlationId = Guid.NewGuid().ToString()[..8];
+        Logger?.LogInformation("[{CorrelationId}] Geolocation weather request started", _correlationId);
+        
+        isLoading = true;
+        errorMessage = null;
+        Position position = null;
+        
+        try
+        {
+            Logger?.LogDebug("[{CorrelationId}] Attempting to get browser geolocation", _correlationId);
+            
+            var result = await JSRuntime.InvokeAsync<Position>("blazorGeolocation.getCurrentPosition");
+            position = result;
+            
+            if (position == null)
+            {
+                Logger?.LogWarning("[{CorrelationId}] Geolocation returned null", _correlationId);
+                errorMessage = "Не удалось определить местоположение";
+                return;
+            }
+            
+            Logger?.LogInformation("[{CorrelationId}] Geolocation succeeded: ({Latitude}, {Longitude})", 
+                _correlationId, position.Latitude, position.Longitude);
+            
+            weather_data = await weather_service.GetCurrentWeatherAsync(city, position.Latitude, position.Longitude);
+            
+            Logger?.LogInformation("[{CorrelationId}] Weather data retrieved via geolocation for {City}", 
+                _correlationId, weather_data?.City ?? "Unknown");
+        }
+        catch (Exception ex)
+        {
+            Logger?.LogError(ex, "[{CorrelationId}] Geolocation weather request failed", _correlationId);
+            errorMessage = $"Ошибка геолокации: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+            Logger?.LogInformation("[{CorrelationId}] Geolocation weather request completed", _correlationId);
+        }
+    }
+    
+    private async Task LoadWeather()
+    {
+        _correlationId = Guid.NewGuid().ToString()[..8];
+        Logger?.LogInformation("[{CorrelationId}] Weather request started for {City}", _correlationId, city ?? "null");
+        
+        errorMessage = null;
+        weather_data = null;
+        
+        if (string.IsNullOrWhiteSpace(city))
+        {
+            Logger?.LogWarning("[{CorrelationId}] City parameter is empty", _correlationId);
+            errorMessage = "Введите город!";
+            return;
+        }
+
+        isLoading = true;
+
+        try
+        {
+            Logger?.LogDebug("[{CorrelationId}] Calling weather service for {City}", _correlationId, city);
+            
+            weather_data = await weather_service.GetCurrentWeatherAsync(city);
+            
+            if (weather_data == null || weather_data.Temperature == null)
+            {
+                Logger?.LogWarning("[{CorrelationId}] No weather data returned for {City}", _correlationId, city);
+                errorMessage = "Данные не найдены";
+                return;
+            }
+            
+            Logger?.LogInformation("[{CorrelationId}] Weather data retrieved for {City}: {Temperature}°C", 
+                _correlationId, city, weather_data.Temperature);
+        }
+        catch (Exception ex)
+        {
+            Logger?.LogError(ex, "[{CorrelationId}] Weather request failed for {City}", _correlationId, city);
+            errorMessage = "Нераспознанный город";
+        }
+        finally
+        {
+            isLoading = false;
+            Logger?.LogInformation("[{CorrelationId}] Weather request completed for {City}", _correlationId, city);
+        }
+    }
+}

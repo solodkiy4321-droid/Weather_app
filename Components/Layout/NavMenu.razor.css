@@ -1,0 +1,187 @@
+/* 1. Кнопка-гамбургер (чекбокс) */
+.navbar-toggler {
+    appearance: none;
+    cursor: pointer;
+    width: 44px;
+    height: 44px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    position: relative;
+    transition: all 0.3s ease;
+    flex-shrink: 0;
+    z-index: 1001;
+}
+
+/* Три полоски гамбургера */
+.navbar-toggler::before,
+.navbar-toggler::after {
+    content: '';
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    height: 2.5px;
+    background: #2c3e50;
+    transition: all 0.35s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+}
+
+.navbar-toggler::before {
+    top: 14px;
+}
+
+.navbar-toggler::after {
+    bottom: 14px;
+}
+
+/* Средняя полоска */
+.navbar-toggler .line {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: 50%;
+    height: 2.5px;
+    background: #2c3e50;
+    transform: translateY(-50%);
+    transition: all 0.35s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+}
+
+/* Анимация при открытом меню (чекбокс отмечен) */
+.navbar-toggler:checked::before {
+    transform: rotate(45deg);
+    top: 50%;
+    margin-top: -1.25px;
+    background: #667eea;
+}
+
+.navbar-toggler:checked::after {
+    transform: rotate(-45deg);
+    top: 50%;
+    margin-top: -1.25px;
+    background: #667eea;
+}
+
+.navbar-toggler:checked .line {
+    opacity: 0;
+    transform: scaleX(0);
+}
+
+/* Hover и Focus */
+.navbar-toggler:hover {
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 10px;
+}
+
+.navbar-toggler:focus {
+    outline: 2px solid #667eea;
+    outline-offset: 2px;
+}
+
+.navbar-toggler:checked {
+    background: rgba(102, 126, 234, 0.1);
+}
+
+
+/* 2. Контейнер меню (скрыт по умолчанию) */
+.nav-scrollable {
+    display: none;
+    padding: 16px 0;
+    border-top: 1px solid #e5e7eb;
+    margin-top: 12px;
+    animation: slideDown 0.35s ease;
+}
+
+/* Показываем меню, когда чекбокс отмечен */
+.navbar-toggler:checked ~ .nav-scrollable {
+    display: block;
+}
+
+
+/* 3. Анимация появления */
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* 4. Навигационный список */
+.nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+
+/* 5. Пункты меню */
+.sidebar-nav {
+    padding: 0 12px;
+}
+
+.sidebar-nav .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    color: #4a5568;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 500;
+    transition: all 0.25s ease;
+    cursor: pointer;
+}
+
+.sidebar-nav .nav-link:hover {
+    background: #f0f4ff;
+    color: #667eea;
+    transform: translateX(4px);
+}
+
+.sidebar-nav .nav-link:active {
+    transform: scale(0.98);
+}
+
+/* Активная ссылка */
+.sidebar-nav .nav-link.active {
+    background: #667eea;
+    color: white;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.35);
+}
+
+.sidebar-nav .nav-link.active:hover {
+    background: #5a6fd6;
+    color: white;
+    transform: translateX(0);
+}
+
+/* Иконки */
+.sidebar-nav .nav-link .bi {
+    font-size: 20px;
+    width: 24px;
+    text-align: center;
+}
+
+
+/* 6. Адаптивность для десктопа */
+@media (min-width: 768px) {
+    /* Скрываем гамбургер на больших экранах */
+    .navbar-toggler {
+        display: none;
+    }
+    
+    /* Показываем меню всегда */
+    .nav-scrollable {
+        display: block !important;
+        border-top: none;
+        margin-top: 0;
+        padding: 0;
+    }
+}
